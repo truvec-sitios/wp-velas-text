@@ -11,8 +11,8 @@ pedido ya escrito. La versión anterior, con el carrito de WooCommerce, está en
 ## Qué funciona y qué no
 
 GitHub Pages sólo entrega archivos; no ejecuta PHP. El pedido por WhatsApp funciona porque todo
-ocurre en el navegador. El formulario de reseñas de los productos no funciona. Los precios son de
-prueba.
+ocurre en el navegador. El formulario de reseñas de los productos no funciona. Los precios son los
+del catálogo de la clienta.
 
 ## Cómo actualizarla
 

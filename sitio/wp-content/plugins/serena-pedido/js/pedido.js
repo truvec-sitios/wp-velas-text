@@ -127,13 +127,29 @@
 		pintar();
 	});
 
-	form.addEventListener('submit', (ev) => {
+	// Correlativo del sitio si lo tiene; si no (o en la copia fija), fecha y cuatro cifras al azar.
+	async function numeroDePedido() {
+		if (cfg.contador) {
+			try {
+				const r = await fetch(cfg.contador, { method: 'POST' });
+				if (r.ok) {
+					const j = await r.json();
+					if (j.numero) return j.numero;
+				}
+			} catch (e) {}
+		}
+		const hoy = new Date();
+		return [hoy.getFullYear() % 100, hoy.getMonth() + 1, hoy.getDate()]
+			.map((x) => String(x).padStart(2, '0')).join('') + '-' + String(Math.floor(Math.random() * 9000) + 1000);
+	}
+
+	form.addEventListener('submit', async (ev) => {
 		ev.preventDefault();
+		// La pestaña se abre antes de esperar el número: abierta después, el navegador la bloquea.
+		const ventana = window.open('', '_blank');
 		const lista = leer();
 		const d = Object.fromEntries(new FormData(form));
-		const hoy = new Date();
-		const numero = [hoy.getFullYear() % 100, hoy.getMonth() + 1, hoy.getDate()]
-			.map((x) => String(x).padStart(2, '0')).join('') + '-' + String(Math.floor(Math.random() * 9000) + 1000);
+		const numero = await numeroDePedido();
 		const lineas = [
 			'Hola, quiero hacer este pedido en Serena Criss:',
 			`Pedido #${numero}`,
@@ -148,7 +164,13 @@
 		if (d.fecha) lineas.push(`Fecha en que se necesita: ${d.fecha.split('-').reverse().join('/')}`);
 		if (d.notas.trim()) lineas.push(`Notas: ${d.notas.trim()}`);
 		const texto = encodeURIComponent(lineas.join('\n'));
-		window.open(`https://wa.me/${cfg.whatsapp}?text=${texto}`, '_blank', 'noopener');
+		const url = `https://wa.me/${cfg.whatsapp}?text=${texto}`;
+		if (ventana) {
+			ventana.opener = null;
+			ventana.location = url;
+		} else {
+			window.location.href = url;
+		}
 	});
 
 	pintar();
